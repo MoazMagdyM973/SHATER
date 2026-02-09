@@ -1,0 +1,38 @@
+name: final_app
+description: A new Flutter project.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # مكتبات الفايربيز الأساسية
+  firebase_messaging: 15.2.10
+  firebase_core: ^3.10.1
+  firebase_auth: ^5.4.1
+  cloud_firestore: ^5.6.1
+  firebase_database: ^11.0.0
+
+  # مكتبات الربط واللينكات
+  google_sign_in: ^6.2.1
+  url_launcher: ^6.3.1
+
+  # الإصدار ده هو اللي هيصالحهم على بعض ويحل إيرور الـ Namespace
+  device_info_plus: ^11.5.0
+
+  # إصدار الـ PDF المتوافق معاه
+  syncfusion_flutter_pdfviewer: ^28.1.33
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/

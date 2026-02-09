@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "276986466106",
+    "project_id": "shater-app-9719c",
+    "storage_bucket": "shater-app-9719c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:276986466106:android:54f6486b53fe311e45ca03",
+        "android_client_info": {
+          "package_name": "com.example.final_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "276986466106-gfae9p60g75gtirg2k9ufd2704hf7fml.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.final_app",
+            "certificate_hash": "6d89ee733c4de765496bd47f5e708533904ec452"
+          }
+        },
+        {
+          "client_id": "276986466106-n364j1eo7c4pt0958b8apitolsle61eu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjKzhfwXIHO3jYVVvdu7BihBljlf3C9VY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "276986466106-n364j1eo7c4pt0958b8apitolsle61eu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
