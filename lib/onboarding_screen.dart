@@ -1,5 +1,6 @@
-import 'login_screen.dart';
+import 'screens/auth/login_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -12,36 +13,36 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _controller = PageController();
   int _currentPage = 0;
 
-  // الألوان الموحدة للأبلكيشن
-  final Color mainBlue = const Color(0xFF0D47A1);
-  final Color bgBlue = const Color(0xFFD1E4FF);
-
   // الترتيب حسب الصور
-  final List<Map<String, String>> onboardingData = [
+  List<Map<String, String>> get onboardingData => [
     {
       "image": "assets/book.png", // صورة الكتاب
-      "title": "Welcome to (Shater)",
-      "desc": "The easiest way to find the best school for your child with confidence,"
+      "title": 'ob_title_1'.tr(),
+      "desc": 'ob_desc_1'.tr()
     },
     {
       "image": "assets/child.png", // صورة الولد واللاب
-      "title": "Compare school easily",
-      "desc": "View fees, Ratings, and Curricula- all in one place,"
+      "title": 'ob_title_2'.tr(),
+      "desc": 'ob_desc_2'.tr()
     },
     {
       "image": "assets/family.png", // صورة العائلة
-      "title": "Personalized for your child",
-      "desc": "We recommend the best schools based on your child's age, level, and interests,"
+      "title": 'ob_title_3'.tr(),
+      "desc": 'ob_desc_3'.tr()
     },
     {
       "image": "assets/table.png", // صورة المكتب
-      "title": "Get Started",
-      "desc": "Create your account and explore the best school options for your child."
+      "title": 'get_started'.tr(),
+      "desc": 'ob_desc_4'.tr()
     },
   ];
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color mainBlue = Theme.of(context).primaryColor;
+    final Color bgBlue = Theme.of(context).scaffoldBackgroundColor;
+
     return Scaffold(
       backgroundColor: bgBlue,
       body: SafeArea(
@@ -52,7 +53,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               alignment: Alignment.topRight,
               child: TextButton(
                 onPressed: () => _controller.jumpToPage(onboardingData.length - 1),
-                child: const Text("Skip", style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
+                child: Text('skip'.tr(), style: TextStyle(color: isDark ? Colors.white : Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
               ),
             ),
 
@@ -81,7 +82,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           child: Text(
                             onboardingData[index]['desc']!,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 16, color: Colors.black54, height: 1.5),
+                            style: TextStyle(fontSize: 16, color: isDark ? Colors.white70 : Colors.black54, height: 1.5),
                           ),
                         ),
                       ],
@@ -107,7 +108,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 10,
                         width: _currentPage == index ? 30 : 10,
                         decoration: BoxDecoration(
-                          color: _currentPage == index ? Colors.orange : Colors.white,
+                          color: _currentPage == index ? Colors.orange : (isDark ? Colors.white24 : Colors.grey.shade300),
                           borderRadius: BorderRadius.circular(5),
                         ),
                       ),
@@ -127,25 +128,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ? Container(
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: Row(
                         children: [
-                          const Text("Get Started", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black)),
+                          Text('get_started'.tr(), style: TextStyle(fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black)),
                           const SizedBox(width: 8),
                           CircleAvatar(
                             radius: 14,
-                            backgroundColor: Colors.black,
-                            child: const Icon(Icons.chevron_right, color: Colors.white, size: 16),
+                            backgroundColor: isDark ? Colors.white : Colors.black,
+                            child: Icon(Icons.chevron_right, color: isDark ? Colors.black : Colors.white, size: 16),
                           )
                         ],
                       ),
                     )
-                        : const CircleAvatar(
+                        : CircleAvatar(
                       radius: 30,
-                      backgroundColor: Colors.black,
-                      child: Icon(Icons.chevron_right, color: Colors.white, size: 30),
+                      backgroundColor: isDark ? Colors.white : Colors.black,
+                      child: Icon(Icons.chevron_right, color: isDark ? Colors.black : Colors.white, size: 30),
                     ),
                   ),
                 ],

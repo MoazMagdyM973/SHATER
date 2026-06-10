@@ -1,8 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
-  final String? email; // بنمرر الإيميل هنا عشان نعرضه زي الفيجما
+  final String? email;
   const ResetPasswordScreen({super.key, this.email});
 
   @override
@@ -15,13 +16,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // نعرف هل إحنا في الدارك مود ولا لا
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white, // خلفية بيضاء زي الفيجما
+      // 1. الخلفية تتغير حسب الثيم أوتوماتيك
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          // 2. لون السهم يقلب أبيض في الدارك مود
+          icon: Icon(Icons.arrow_back, color: isDark ? Colors.white : Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -30,15 +36,22 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Reset Your Password",
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            Text(
+              'reset_your_password'.tr(),
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                // 3. لون النص الرئيسي
+                color: isDark ? Colors.white : Colors.black,
+              ),
             ),
             const SizedBox(height: 10),
-            // عرض الإيميل اللي بنغير له الباسورد
             Text(
-              "For: ${widget.email ?? 'sohaila467@gmail.com'}",
-              style: const TextStyle(fontSize: 16, color: Colors.grey),
+              'for_email'.tr(args: [widget.email ?? 'sohaila467@gmail.com']),
+              style: TextStyle(
+                fontSize: 16,
+                color: isDark ? Colors.white70 : Colors.grey,
+              ),
             ),
             const SizedBox(height: 30),
 
@@ -46,39 +59,45 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             TextField(
               controller: passwordController,
               obscureText: _obscureText,
+              // تغيير لون النص اللي المستخدم بيكتبه
+              style: TextStyle(color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
                 suffixIcon: IconButton(
-                  icon: Icon(_obscureText ? Icons.visibility_off : Icons.visibility),
+                  icon: Icon(
+                    _obscureText ? Icons.visibility_off : Icons.visibility,
+                    color: isDark ? Colors.white60 : Colors.grey,
+                  ),
                   onPressed: () => setState(() => _obscureText = !_obscureText),
                 ),
-                enabledBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.grey),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: isDark ? Colors.white30 : Colors.grey),
                 ),
                 focusedBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.blue, width: 2),
+                  borderSide: BorderSide(color: Color(0xFF3F4EAD), width: 2),
                 ),
               ),
             ),
 
             const SizedBox(height: 40),
 
-            // زرار الحفظ (SAVE) اللي في الفيجما باللون الكحلي
+            // زرار الحفظ (SAVE)
             Align(
               alignment: Alignment.centerRight,
               child: ElevatedButton(
                 onPressed: () {
-                  // هنا نضع كود تحديث الباسورد في Firebase
+                  // كود تحديث الباسورد
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Password Updated Successfully!")),
+                    SnackBar(content: Text('password_updated'.tr())),
                   );
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF3F4EAD), // لون الزرار الكحلي
+                  // الزرار يفضل بلونه الكحلي عشان ده هويّة التطبيق
+                  backgroundColor: const Color(0xFF3F4EAD),
                   padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
                 ),
-                child: const Text("SAVE", style: TextStyle(color: Colors.white)),
+                child: Text('save'.tr(), style: const TextStyle(color: Colors.white)),
               ),
             ),
           ],

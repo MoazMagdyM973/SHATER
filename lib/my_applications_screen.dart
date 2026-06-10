@@ -1,35 +1,66 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
 
-class MyApplicationsScreen extends StatelessWidget {
+class MyApplicationsScreen extends StatefulWidget {
   const MyApplicationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // جلب الـ ID بتاع اليوزر اللي مسجل دخول حالياً
-    final String? userId = FirebaseAuth.instance.currentUser?.uid;
+  State<MyApplicationsScreen> createState() => _MyApplicationsScreenState();
+}
 
+class _MyApplicationsScreenState extends State<MyApplicationsScreen> {
+  final String? userId = FirebaseAuth.instance.currentUser?.uid;
+  static const Color primaryBlue = Color(0xFF0D47A1);
+
+  @override
+  void initState() {
+    super.initState();
+    _setupMessagingListeners();
+  }
+
+  void _setupMessagingListeners() {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      if (message.notification != null) {
+        _showTopBanner(message.notification!.title ?? "Notification",
+            message.notification!.body ?? "");
+      }
+    });
+  }
+
+  void _showTopBanner(String title, String body) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("🔔 $title: $body"),
+        backgroundColor: Colors.green,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFD1E4FF), // نفس لون الخلفية اللبني
       appBar: AppBar(
-        title: const Text("My Applications",
-            style: TextStyle(color: Color(0xFF0D47A1), fontWeight: FontWeight.bold)),
+        title: Text("my_apps".tr(),
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
       ),
       body: StreamBuilder<QuerySnapshot>(
-        // هنا السر: الكود ده بيراقب الفايربيس لحظة بلحظة
         stream: FirebaseFirestore.instance
             .collection('applications')
             .where('userId', isEqualTo: userId)
+            // .orderBy('createdAt', descending: true) // ترتيب التقديمات من الأحدث
             .snapshots(),
         builder: (context, snapshot) {
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-          if (snapshot.data!.docs.isEmpty) {
-            return const Center(child: Text("No applications yet."));
+          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return Center(child: Text("no_applications".tr()));
           }
 
           return ListView.builder(
@@ -37,84 +68,113 @@ class MyApplicationsScreen extends StatelessWidget {
             itemCount: snapshot.data!.docs.length,
             itemBuilder: (context, index) {
               var appData = snapshot.data!.docs[index].data() as Map<String, dynamic>;
+              String status = (appData['status'] ?? "PENDING").toString().toUpperCase();
 
-              // بنشوف الحالة المكتوبة في الداتا بيز إيه
-              String status = appData['status'] ?? "PENDING";
+              // تحديد لو الطالب مقبول
               bool isAccepted = status == "ACCEPTED";
+              bool isRejected = status == "REJECTED";
 
               return Container(
                 margin: const EdgeInsets.only(bottom: 20),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0D47A1), // اللون الأزرق اللي في صورتك
+                  // تغيير لون الكارت بالكامل في حالة القبول لتمييزه
+                  color: isAccepted ? Colors.green.shade600 : primaryBlue,
                   borderRadius: BorderRadius.circular(25),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 5),
+                    )
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // السطر الأول: اسم المدرسة والحالة
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Text(
-                            appData['schoolName'] ?? "School Name",
-                            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
+                          child: Text(appData['schoolName'] ?? "School Name",
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold)),
                         ),
-                        // زرار الحالة (PENDING أو ACCEPTED)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: isAccepted ? Colors.green : Colors.orange,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            status,
-                            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                          ),
-                        ),
+                        // ⭐ استدعاء الـ Badge الملون حسب الحالة
+                        _buildStatusBadge(status),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    // تاريخ التقديم
-                    Text(
-                      "Applied on: ${appData['applyDate'] ?? ""}",
-                      style: const TextStyle(color: Colors.white70, fontSize: 14),
+                    const SizedBox(height: 15),
+
+                    // ⭐ توضيح اسم الطفل والجريد بشكل أشيك
+                    Row(
+                      children: [
+                        const Icon(Icons.person, color: Colors.white70, size: 18),
+                        const SizedBox(width: 8),
+                        Text("child_label".tr(args: [appData['childName'] ?? 'N/A']),
+                            style: const TextStyle(color: Colors.white, fontSize: 16)),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        const Icon(Icons.school, color: Colors.white70, size: 18),
+                        const SizedBox(width: 8),
+                        Text("grade_label".tr(args: [appData['grade'] ?? 'N/A']),
+                            style: const TextStyle(color: Colors.white, fontSize: 16)),
+                      ],
                     ),
 
-                    // --- الجزء السحري: الورق المطلوب ---
-                    // لو إنت غيرت الحالة في الفايربيس لـ ACCEPTED، الجزء ده هيظهر فوراً
                     if (isAccepted) ...[
-                      const SizedBox(height: 20),
-                      Container(
-                        padding: const EdgeInsets.all(15),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(15),
-                          border: Border.all(color: Colors.white24),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Row(
-                              children: [
-                                Icon(Icons.fact_check, color: Colors.white, size: 20),
-                                SizedBox(width: 10),
-                                Text(
-                                  "Required Documents:",
-                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            _documentRow("Original Birth Certificate (Computer)."),
-                            _documentRow("6 Recent personal photos of the child."),
-                            _documentRow("Copy of Father & Mother IDs."),
-                          ],
-                        ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        child: Divider(color: Colors.white54),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(Icons.celebration, color: Colors.white),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text("acceptance_congrats".tr(),
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold)),
+                          ),
+                        ],
                       ),
                     ],
+                    if (status == "MISSING_DOCS" && appData['missingPapersNote'] != null) ...[
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        child: Divider(color: Colors.white54),
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.info_outline, color: Colors.white, size: 20),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text("missing_papers_note".tr(),
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14)),
+                                const SizedBox(height: 4),
+                                Text(appData['missingPapersNote'],
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ]
                   ],
                 ),
               );
@@ -125,11 +185,43 @@ class MyApplicationsScreen extends StatelessWidget {
     );
   }
 
-  // ويدجت صغيرة عشان ترسم سطور الورق المطلوب بشكل منظم
-  Widget _documentRow(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 5),
-      child: Text("• $text", style: const TextStyle(color: Colors.white, fontSize: 13)),
+  // ⭐ ويدجت لتغيير لون الـ Badge حسب الحالة
+  Widget _buildStatusBadge(String status) {
+    Color badgeColor;
+    if (status == "ACCEPTED") {
+      badgeColor = Colors.white.withOpacity(0.3); // لون فاتح داخل الكارت الأخضر
+    } else if (status == "REJECTED") {
+      badgeColor = Colors.red.shade400;
+    } else if (status == "MISSING_DOCS") {
+      badgeColor = Colors.amber.shade700;
+    } else {
+      badgeColor = Colors.orange; // الـ Pending برتقالي
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+          color: badgeColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.white24)),
+      child: Text(_translateStatus(status),
+          style: const TextStyle(
+              color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
     );
+  }
+
+  String _translateStatus(String status) {
+    switch (status.toUpperCase()) {
+      case "ACCEPTED":
+        return "status_approved".tr();
+      case "REJECTED":
+        return "status_rejected".tr();
+      case "PENDING":
+        return "status_pending".tr();
+      case "MISSING_DOCS":
+        return "status_missing".tr();
+      default:
+        return status;
+    }
   }
 }

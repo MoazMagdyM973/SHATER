@@ -9,30 +9,51 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
-  # مكتبات الفايربيز الأساسية
-  firebase_messaging: 15.2.10
+  # مكتبات الفايربيز
   firebase_core: ^3.10.1
   firebase_auth: ^5.4.1
   cloud_firestore: ^5.6.1
+  firebase_messaging: ^15.2.10
+  flutter_local_notifications: ^17.2.2
+  firebase_storage: ^12.4.1
   firebase_database: ^11.0.0
 
-  # مكتبات الربط واللينكات
-  google_sign_in: ^6.2.1
-  url_launcher: ^6.3.1
-
-  # الإصدار ده هو اللي هيصالحهم على بعض ويحل إيرور الـ Namespace
-  device_info_plus: ^11.5.0
-
-  # إصدار الـ PDF المتوافق معاه
+  # اختيار الملفات والـ PDF
+  file_picker: ^8.0.0
   syncfusion_flutter_pdfviewer: ^28.1.33
+
+  # المكتبات الإضافية المهمة لعمل التطبيق
+  provider: ^6.1.5+1
+  flutter_tts: ^4.2.2
+  google_sign_in: ^6.2.1
+  image_picker: ^1.2.1
+  url_launcher: ^6.3.1
+  google_maps_flutter: ^2.10.0  # المكتبة اللي هتعرض الخريطة
+  device_info_plus: ^11.5.0
+  easy_localization: ^3.0.7
+  confetti: ^0.7.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  # --- المكتبة الجديدة لتغيير اللوجو ---
+  flutter_launcher_icons: "^0.13.1"
+
+# --- إعدادات اللوجو الجديد ---
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  remove_alpha_ios: true # السطر ده هيشيل الشفافية أوتوماتيك للأيفون
+  image_path: "assets/logo.png" # اتأكد إن اللوجو بتاعك موجود بالاسم ده في فولدر assets
+  adaptive_icon_background: "#ffffff" # لون خلفية الأيقونة (أبيض)
+  adaptive_icon_foreground: "assets/logo.png"
 
 flutter:
   uses-material-design: true
   assets:
     - assets/
+    - assets/translations/
