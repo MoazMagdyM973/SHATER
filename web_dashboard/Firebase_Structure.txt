@@ -1,0 +1,40 @@
+==================================================
+        SHATER APP - FIREBASE STRUCTURE
+==================================================
+
+* users
+  (first_name - last_name - email - role - uid - createdAt)
+
+* kids
+  (fullName - dob - studentId - imagePath - userId - createdAt)
+
+* materials
+  (subject - youtubeLink - fileUrl - gradeId)
+
+* quiz_results
+  (quizTitle - subject - score - totalQuestions - studentName - studentId - timestamp - kidId - userId - userEmail)
+
+* applications
+  (childName - fatherName - childAge - grade - status - studentId - childID - contactPhone - schoolName - interviewScheduled - pdfFileUrl - notificationMessage - userId - createdAt)
+
+* interviewSchedules
+  (studentName - studentId - date - time - status - message - applicationId - schoolId - userId - studentEmail - createdAt)
+
+* admins
+  (name - email - role - uid - createdAt)
+
+* announcements
+  (subject - message - sender - timestamp)
+
+* schools
+  (name - about - schoolType - locationUrl - logoUrl - coverUrl - availableGrades - documents)
+
+* students
+  (name - studentId - phone - grade - status - schoolId - createdAt)
+
+* counters
+  (count)
+
+==================================================
+Created on: 2026-05-09
+==================================================

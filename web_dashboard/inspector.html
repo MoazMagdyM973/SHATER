@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Firebase Inspector v2</title>
+</head>
+<body>
+    <div id="output">Inspecting...</div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, getDocs, limit, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyA9mUpdOErDtX37B36vR6EQJesAcltZJ2M",
+          authDomain: "shater-app-9719c.firebaseapp.com",
+          projectId: "shater-app-9719c",
+          storageBucket: "shater-app-9719c.firebasestorage.app",
+          messagingSenderId: "276986466106",
+          appId: "1:276986466106:web:09d8b12b6035f30b45ca03",
+          measurementId: "G-X1TJ2YQKQ7",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Try both plural and singular, and other potential names
+        const collectionsToInspect = [
+            "User", "Users", "child", "children", "kids_courses", "down_syndrome_courses", 
+            "deaf_and_dump_courses", "feedbacks", "top_members", "schools", "admins", "students", "applications"
+        ];
+
+        async function inspect() {
+            let report = "";
+            for (const collName of collectionsToInspect) {
+                try {
+                    const q = query(collection(db, collName), limit(1));
+                    const snapshot = await getDocs(q);
+                    if (snapshot.empty) {
+                        report += `<h3>Collection: ${collName} (Empty)</h3>`;
+                    } else {
+                        report += `<h3>Collection: ${collName}</h3>`;
+                        snapshot.forEach(doc => { report += `<pre>${JSON.stringify(doc.data(), null, 2)}</pre>`; });
+                    }
+                } catch (e) {
+                    report += `<h3>Collection: ${collName} (Error: ${e.message})</h3>`;
+                }
+            }
+            document.getElementById("output").innerHTML = report;
+            console.log("INSPECTION_COMPLETE");
+        }
+
+        inspect();
+    </script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Quiz Results Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  </head>
+
+  <body class="bg-gray-100 h-screen flex overflow-hidden">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 bg-white h-full flex flex-col border-r border-slate-200 z-20 shrink-0">
+      <div class="h-28 flex items-center justify-center pt-4 pb-2">
+        <img src="LogoShater.png" alt="Shater Logo" class="h-20 object-contain" />
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto py-6 px-4 space-y-2">
+        <a href="dashbourd.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="dashbourd.html">
+          <i class="fa-solid fa-gauge w-5 text-center text-lg"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="Dashboard School Profile.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="Dashboard School Profile.html">
+          <i class="fa-regular fa-building w-5 text-center text-lg"></i>
+          <span>School Profile</span>
+        </a>
+
+        <a href="Dashboard Students.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="Dashboard Students.html">
+          <i class="fa-solid fa-user-check w-5 text-center text-lg"></i>
+          <span>Accepted Students</span>
+        </a>
+
+        <a href="Dashboard App.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="Dashboard App.html">
+          <i class="fa-solid fa-border-all w-5 text-center text-lg"></i>
+          <span>Applications</span>
+        </a>
+
+        <a href="interview.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="interview.html">
+          <i class="fa-solid fa-calendar-check w-5 text-center text-lg"></i>
+          <span>Interviews</span>
+        </a>
+
+        <a href="Dashboard Quizzes.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-white bg-blue-500 shadow-sm font-semibold" data-page="Dashboard Quizzes.html">
+          <i class="fa-solid fa-graduation-cap w-5 text-center text-lg"></i>
+          <span>Quiz Results</span>
+        </a>
+
+        <a href="settings.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="settings.html">
+          <i class="fa-solid fa-gear w-5 text-center text-lg"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-6 border-t border-slate-100">
+        <button id="logoutBtnSidebar" class="w-full flex items-center gap-4 px-4 py-3 rounded-lg text-slate-800 hover:bg-red-50 hover:text-red-500 transition-colors font-bold text-sm">
+          <i class="fa-solid fa-arrow-right-from-bracket text-lg"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="flex-1 p-8 overflow-y-auto">
+      <div class="max-w-6xl mx-auto">
+        <header class="mb-8">
+          <h1 class="text-3xl font-bold text-slate-800">Students Quiz Results</h1>
+          <p class="text-slate-500 mt-2">Monitor all students academic progress and quiz attempts.</p>
+        </header>
+
+        <!-- STATS CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
+                        <i class="fa-solid fa-list-check text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-500 font-medium">Total Attempts</p>
+                        <h3 id="totalAttempts" class="text-2xl font-bold text-slate-800">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-green-600">
+                        <i class="fa-solid fa-chart-line text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-500 font-medium">Average Score</p>
+                        <h3 id="avgScore" class="text-2xl font-bold text-slate-800">0%</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600">
+                        <i class="fa-solid fa-user-graduate text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-500 font-medium">Unique Students</p>
+                        <h3 id="uniqueStudents" class="text-2xl font-bold text-slate-800">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEARCH / FILTER -->
+        <div class="bg-white p-4 rounded-xl border mb-6 flex gap-4">
+            <div class="flex-1 relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="searchInput" placeholder="Search by Student Name or ID..." class="w-full pl-11 pr-4 py-2 border rounded-lg outline-none focus:border-blue-500">
+            </div>
+            <select id="subjectFilter" class="px-4 py-2 border rounded-lg outline-none bg-white">
+                <option value="ALL">All Subjects</option>
+            </select>
+        </div>
+
+        <!-- RESULTS TABLE -->
+        <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+          <table class="w-full text-left">
+            <thead class="bg-slate-50 border-b border-slate-100">
+              <tr>
+                <th class="px-6 py-4 font-bold text-slate-600 text-sm">Student</th>
+                <th class="px-6 py-4 font-bold text-slate-600 text-sm">Subject / Level</th>
+                <th class="px-6 py-4 font-bold text-slate-600 text-sm">Score</th>
+                <th class="px-6 py-4 font-bold text-slate-600 text-sm">Date & Time</th>
+                <th class="px-6 py-4 font-bold text-slate-600 text-sm">Status</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody" class="divide-y divide-slate-100">
+                <!-- Rows will be injected here -->
+            </tbody>
+          </table>
+          <div id="emptyState" class="hidden p-20 text-center text-slate-400">
+              <i class="fa-solid fa-folder-open text-5xl mb-4 block"></i>
+              <p>No quiz results found.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= FIREBASE ================= -->
+    <script type="module">
+      import { auth, db } from "./firebase.js";
+      import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      import {
+        collection,
+        onSnapshot,
+        orderBy,
+        query,
+        serverTimestamp
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+      const tableBody = document.getElementById("resultsTableBody");
+      const emptyState = document.getElementById("emptyState");
+      
+      let allResults = [];
+      let currentFilter = "ALL";
+      let currentSearch = "";
+
+      // ================= AUTH =================
+      onAuthStateChanged(auth, (user) => {
+        if (!user) {
+          window.location.href = "P login.html";
+        } else {
+          listenToResults();
+        }
+      });
+
+      // ================= REALTIME LISTENER =================
+      function listenToResults() {
+        const q = query(collection(db, "quiz_results"), orderBy("timestamp", "desc"));
+        
+        onSnapshot(q, (snapshot) => {
+          allResults = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          }));
+          
+          updateStats();
+          updateSubjectFilter();
+          render();
+        });
+      }
+
+      // ================= RENDER =================
+      function render() {
+        tableBody.innerHTML = "";
+        
+        let filtered = allResults.filter(res => {
+            const matchesSearch = (res.studentName || "").toLowerCase().includes(currentSearch.toLowerCase()) || 
+                                  (res.studentId || "").toLowerCase().includes(currentSearch.toLowerCase());
+            const matchesSubject = currentFilter === "ALL" || res.subject === currentFilter;
+            return matchesSearch && matchesSubject;
+        });
+
+        if (filtered.length === 0) {
+            emptyState.classList.remove("hidden");
+        } else {
+            emptyState.classList.add("hidden");
+            filtered.forEach(res => {
+                const date = res.timestamp ? res.timestamp.toDate().toLocaleString() : "Just now";
+                const isPassed = res.score >= 5;
+                
+                const row = `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center font-bold text-slate-500">
+                                    ${(res.studentName || "S")[0]}
+                                </div>
+                                <div>
+                                    <p class="font-bold text-slate-800">${res.studentName || "Unknown"}</p>
+                                    <p class="text-xs text-slate-400">ID: ${res.studentId || "N/A"}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="font-medium text-slate-700">${res.subject || "General"}</p>
+                            <p class="text-xs text-slate-400">${res.quizTitle || "Quiz"}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-lg ${isPassed ? 'text-green-600' : 'text-red-600'}">${res.score}</span>
+                                <span class="text-slate-300 text-sm">/ 10</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-slate-600 font-medium">
+                            ${date}
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${isPassed ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                ${isPassed ? 'PASSED' : 'FAILED'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+                tableBody.insertAdjacentHTML("beforeend", row);
+            });
+        }
+      }
+
+      // ================= STATS =================
+      function updateStats() {
+          document.getElementById("totalAttempts").textContent = allResults.length;
+          
+          if (allResults.length > 0) {
+              const totalScore = allResults.reduce((acc, curr) => acc + (curr.score || 0), 0);
+              const avg = (totalScore / (allResults.length * 10)) * 100;
+              document.getElementById("avgScore").textContent = avg.toFixed(1) + "%";
+              
+              const students = new Set(allResults.map(r => r.userId));
+              document.getElementById("uniqueStudents").textContent = students.size;
+          }
+      }
+
+      function updateSubjectFilter() {
+          const select = document.getElementById("subjectFilter");
+          const subjects = [...new Set(allResults.map(r => r.subject))].filter(s => s);
+          
+          const current = select.value;
+          select.innerHTML = '<option value="ALL">All Subjects</option>';
+          subjects.forEach(s => {
+              const opt = document.createElement("option");
+              opt.value = s;
+              opt.textContent = s;
+              select.appendChild(opt);
+          });
+          select.value = current;
+      }
+
+      // ================= INTERACTION =================
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+          currentSearch = e.target.value;
+          render();
+      });
+
+      document.getElementById("subjectFilter").addEventListener("change", (e) => {
+          currentFilter = e.target.value;
+          render();
+      });
+
+      document.getElementById("logoutBtnSidebar").addEventListener("click", async () => {
+        if (confirm("Are you sure?")) {
+          await signOut(auth);
+          window.location.href = "P login.html";
+        }
+      });
+    </script>
+  </body>
+</html>

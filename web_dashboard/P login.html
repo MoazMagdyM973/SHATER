@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <title>Login</title>
+  </head>
+  <body>
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+    <input type="checkbox" id="toggle" class="toggle-input" hidden />
+
+    <div class="container">
+      <!-- LEFT SIDE -->
+      <div class="left">
+        <h1 class="vertical-text">WELCOME</h1>
+        <img src="g1.png" class="illustration" alt="" />
+      </div>
+
+      <!-- RIGHT SIDE -->
+      <div class="right">
+        <header class="header">
+          <img src="LogoShater.png" alt="logo" />
+        </header>
+
+        <h1>LOGIN</h1>
+        <p>Welcome back! Enter your credentials to continue.</p>
+
+        <!-- ✅ الفورم -->
+        <form id="loginForm">
+          <div class="input-group">
+            <label for="email">Email</label>
+            <div class="input-wrapper">
+              <i class="fa-regular fa-envelope prefix-icon"></i>
+              <input
+                type="email"
+                id="email"
+                placeholder="name@example.com"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="password">Password</label>
+              <a href="P Forget.html" class="forgot-link">Forgot Password?</a>
+            </div>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock prefix-icon"></i>
+              <input
+                type="password"
+                id="password"
+                placeholder="........"
+                required
+              />
+              <i
+                class="fa-regular fa-eye-slash suffix-icon"
+                id="togglePassword"
+              ></i>
+            </div>
+          </div>
+
+          <div class="remember-me">
+            <input type="checkbox" id="remember" />
+            <label for="remember">Remember me for 30 days</label>
+          </div>
+
+          <div class="button-group">
+            <button type="submit" class="btn-login">
+              Login <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <div class="divider">
+              <span>OR</span>
+            </div>
+
+            <button type="button" class="btn-google">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
+                alt="Google logo"
+              />
+              Google
+            </button>
+          </div>
+        </form>
+
+        <p class="signup-text">
+          Don't have an account? <a href="P Signup.html">Create account</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Firebase -->
+    <script type="module" src="firebase.js"></script>
+
+    <!-- Login Logic -->
+    <script type="module" src="login.js"></script>
+  </body>
+</html>

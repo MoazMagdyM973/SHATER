@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documents Review</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+body{
+    font-family: 'Poppins', sans-serif;
+}
+</style>
+
+</head>
+
+<body class="bg-gray-100 flex">
+
+<!-- SIDEBAR -->
+<aside class="w-64 bg-white h-screen p-6 flex flex-col justify-between shadow-sm">
+
+    <div>
+        <div class="flex justify-center mb-10">
+            <img src="/Shater/LogoShater.png" class="h-20">
+        </div>
+
+        <nav class="space-y-3 text-gray-600 font-medium text-sm">
+            <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                <i class="fas fa-home"></i> Dashboard
+            </div>
+
+            <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                <i class="fas fa-school"></i> School Profile
+            </div>
+
+            <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                <i class="fas fa-user-graduate"></i> Students
+            </div>
+
+            <div class="flex items-center gap-3 p-3 rounded-lg bg-blue-600 text-white cursor-pointer shadow">
+                <i class="fas fa-file-alt"></i> Applications
+            </div>
+
+            <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
+                <i class="fas fa-cog"></i> Settings
+            </div>
+        </nav>
+    </div>
+
+    <div class="flex items-center gap-3 text-gray-600 cursor-pointer">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </div>
+
+</aside>
+
+<!-- MAIN -->
+<main class="flex-1 p-8 overflow-y-auto">
+
+    <!-- TOP BAR -->
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-3">
+            <i class="far fa-question-circle text-gray-500"></i>
+            Documents Review
+        </h1>
+
+        <img src="/Shater/LogoCISE.png" class="h-20">
+    </div>
+
+    <!-- APPLICATION CARD -->
+    <div class="bg-white p-8 rounded-3xl shadow-md mb-10">
+
+        <div class="flex items-center gap-6">
+
+            <div class="w-24 h-24 bg-gray-100 rounded-xl flex items-center justify-center text-4xl text-gray-400">
+                <i class="fas fa-user"></i>
+            </div>
+
+            <div class="flex-1">
+
+                <p class="text-xs text-gray-400 font-semibold">STUDENT NAME</p>
+                <h2 class="text-2xl font-bold mb-4">Layla Mohamed</h2>
+
+                <div class="flex gap-12 text-sm text-gray-600 mb-4">
+
+                    <div>
+                        <p class="text-xs text-gray-400">GRADE APPLIED</p>
+                        <p class="font-semibold">Grade 1</p>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-gray-400">APPLICATION DATE</p>
+                        <p class="font-semibold">20-2-2026</p>
+                    </div>
+
+                </div>
+
+                <span class="bg-yellow-100 text-yellow-800 px-4 py-1 rounded-full text-sm font-semibold">
+                    <i class="far fa-clock mr-1"></i> Pending
+                </span>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- DOCUMENTS CARD -->
+    <div class="bg-white p-8 rounded-3xl shadow-md">
+
+        <div class="flex justify-between items-center mb-6">
+
+            <h2 class="text-xl font-bold flex items-center gap-2">
+               
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+	<g fill="none">
+		<path fill="currentColor" d="m12 3l.394-.92a1 1 0 0 0-.788 0zm0 18l-.496.868a1 1 0 0 0 .992 0zm6.394-15.26L18 6.66zM8.024 18.727l-.497.869zm3.582-16.646L5.212 4.82L6 6.66l6.394-2.74zM4 6.659v6.86h2v-6.86zm3.527 12.937l3.977 2.272l.992-1.736l-3.977-2.273zm4.97 2.272l3.976-2.272l-.992-1.737l-3.977 2.273zM20 13.518V6.66h-2v6.86zm-1.212-8.697l-6.394-2.74l-.788 1.838L18 6.66zM20 6.66a2 2 0 0 0-1.212-1.838L18 6.66zm-3.527 12.937A7 7 0 0 0 20 13.518h-2a5 5 0 0 1-2.52 4.341zM4 13.518a7 7 0 0 0 3.527 6.078l.992-1.737A5 5 0 0 1 6 13.52zm1.212-8.697A2 2 0 0 0 4 6.66h2z" />
+		<path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m15 10l-4 4l-2-2" />
+	</g>
+</svg>
+                Documents
+            </h2>
+
+<div class="flex space-x-1 mb-8 overflow-x-auto pb-2">
+            <a href="Dashboard App.html" class="px-5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-lg text-xs font-semibold hover:bg-gray-50">All</a>
+            <a href="Dashboard App1.html" class="px-5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-lg text-xs font-semibold hover:bg-gray-50">Pending</a>
+            <a href="Dashboard App2.html" class="px-5 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-semibold">Approved</a>
+            <a href="Dashboard App3.html" class="px-5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-lg text-xs font-semibold hover:bg-gray-50">Rejected</a>
+            <a href="Dashboard App4.html" class="px-5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-lg text-xs font-semibold hover:bg-gray-50">Documents Needed</a>
+        </div>
+
+        </div>
+
+        <div class="border-t py-4 flex justify-between items-center">
+            <div>
+                <p class="font-medium">Printed copy of the Online Application From</p>
+                <p class="text-xs text-gray-400">Uploaded: 2026-2-20</p>
+            </div>
+
+            <div class="flex gap-2 items-center text-xs font-semibold">
+                <button class="bg-green-600 text-white px-3 py-1 rounded-md">Approve</button>
+                <i class="far fa-eye text-gray-500 cursor-pointer"></i>
+            </div>
+        </div>
+
+        <div class="border-t py-4 flex justify-between items-center">
+            <div>
+                <p class="font-medium">Official Aoolication File from School or Education Authority</p>
+                <p class="text-xs text-gray-400">Uploaded: 2026-2-20</p>
+            </div>
+
+            <div class="flex gap-2 items-center text-xs font-semibold">
+                <button class="bg-green-600 text-white px-3 py-1 rounded-md">Approve</button>
+                <i class="far fa-eye text-gray-500 cursor-pointer"></i>
+            </div>
+        </div>
+
+       
+        
+    </div>
+
+</main>
+
+</body>
+</html>

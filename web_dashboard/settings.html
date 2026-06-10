@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Shater Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #f0f4f9; }
+        .glass-sidebar { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-right: 1px solid rgba(226, 232, 240, 0.8); }
+        .premium-card { background: white; border-radius: 24px; border: 1px solid rgba(226, 232, 240, 0.8); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.04); transition: transform 0.3s ease; }
+        .premium-card:hover { transform: translateY(-5px); }
+        .btn-premium { background: linear-gradient(135deg, #4488ff 0%, #0052ff 100%); color: white; border-radius: 12px; transition: 0.3s; box-shadow: 0 4px 12px rgba(0, 82, 255, 0.2); }
+        .btn-premium:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 82, 255, 0.3); }
+        .nav-active { background: linear-gradient(90deg, #eef4ff 0%, #ffffff 100%); border-left: 4px solid #0052ff; color: #0052ff !important; font-weight: 600; }
+        .status-badge { padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+        .badge-success { background: #e6fcf5; color: #0ca678; }
+        .badge-info { background: #e7f5ff; color: #1c7ed6; }
+        
+        /* Toast style */
+        #toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 12px; padding: 16px; position: fixed; z-index: 100; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 14px; }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+
+        .loader { border-top-color: transparent; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-72 glass-sidebar h-full flex flex-col shrink-0">
+        <div class="p-8 flex items-center justify-center">
+            <img src="LogoShater.png" alt="Shater" class="h-24">
+        </div>
+
+        <nav id="sidebar-nav" class="flex-1 px-4 space-y-2 mt-4">
+            <a href="dashbourd.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="dashbourd.html">
+                <i class="fa-solid fa-gauge w-5 text-center text-lg"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="Dashboard School Profile.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="Dashboard School Profile.html">
+                <i class="fa-regular fa-building w-5 text-center text-lg"></i>
+                <span>School Profile</span>
+            </a>
+            <a href="Dashboard Students.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="Dashboard Students.html">
+                <i class="fa-solid fa-user-check w-5 text-center text-lg"></i>
+                <span>Accepted Students</span>
+            </a>
+            <a href="Dashboard App.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="Dashboard App.html">
+                <i class="fa-solid fa-border-all w-5 text-center text-lg"></i>
+                <span>Applications</span>
+            </a>
+            <a href="interview.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="interview.html">
+                <i class="fa-solid fa-calendar-check w-5 text-center text-lg"></i>
+                <span>Interviews</span>
+            </a>
+            <a href="settings.html" class="nav-active flex items-center gap-4 px-4 py-3 rounded-xl text-white bg-blue-500 shadow-sm font-semibold" data-page="settings.html">
+                <i class="fa-solid fa-gear w-5 text-center text-lg"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="p-6 mt-auto border-t border-slate-100">
+            <button id="logoutBtnSidebar" class="w-full flex items-center gap-4 px-4 py-3 rounded-lg text-slate-800 hover:bg-red-50 hover:text-red-500 transition-colors font-bold text-sm">
+                <i class="fa-solid fa-arrow-right-from-bracket text-lg"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <!-- HEADER -->
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-10 shrink-0">
+            <div>
+                <h1 class="text-xl font-bold text-slate-800">System Settings</h1>
+                <p class="text-xs text-slate-400">Manage your account and platform access</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <p id="userName" class="text-sm font-bold text-slate-800">Admin User</p>
+                    <p id="userRole" class="text-[10px] text-blue-500 font-bold uppercase tracking-widest">Full Access</p>
+                </div>
+                <img
+                  id="topSchoolLogo"
+                  src="g1.png"
+                  class="w-10 h-10 object-cover rounded-full border border-gray-200 bg-white shadow-sm"
+                />
+            </div>
+        </header>
+
+        <!-- CONTENT SCROLLABLE -->
+        <div class="flex-1 overflow-y-auto p-10 space-y-10">
+            
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-10">
+                
+                <!-- SECURITY SECTION -->
+                <div class="xl:col-span-2 space-y-8">
+                    <div class="premium-card p-8">
+                        <div class="flex items-center gap-4 mb-8">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600">
+                                <i class="fa-solid fa-shield-halved text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold">Security & Password</h3>
+                                <p class="text-sm text-slate-400">Update your account credentials</p>
+                            </div>
+                        </div>
+
+                        <form id="passwordForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-600">Current Password</label>
+                                <div class="relative">
+                                    <input type="password" id="currentPass" class="w-full px-5 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 outline-none transition-all" placeholder="Enter current password">
+                                    <button type="button" onclick="togglePassword('currentPass', this)" class="absolute right-4 top-3.5 text-slate-400">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div></div> <!-- Spacer -->
+
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-600">New Password</label>
+                                <div class="relative">
+                                    <input type="password" id="newPass" class="w-full px-5 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 outline-none transition-all" placeholder="New password">
+                                    <button type="button" onclick="togglePassword('newPass', this)" class="absolute right-4 top-3.5 text-slate-400">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                </div>
+                                <!-- Strength Meter -->
+                                <div class="h-1.5 w-full bg-slate-100 rounded-full mt-2 overflow-hidden">
+                                    <div id="strengthBar" class="h-full w-0 transition-all duration-500"></div>
+                                </div>
+                                <p id="strengthText" class="text-right text-[10px] font-bold uppercase tracking-wider mt-1 text-slate-300">Too short</p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-600">Confirm New Password</label>
+                                <div class="relative">
+                                    <input type="password" id="confirmPass" class="w-full px-5 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-50/50 outline-none transition-all" placeholder="Confirm password">
+                                    <span id="matchIcon" class="absolute right-4 top-3.5 text-slate-300">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-2 pt-4">
+                                <button type="submit" class="btn-premium px-10 py-4 font-bold flex items-center justify-center gap-3">
+                                    Update Password <i class="fa-solid fa-lock"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- ADMINS LIST -->
+                    <div class="premium-card p-8">
+                        <div class="flex items-center justify-between mb-8">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                                    <i class="fa-solid fa-users-gear text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold">School Staff Team</h3>
+                                    <p class="text-sm text-slate-400">Manage people who help run the school</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="text-left text-slate-400 text-xs uppercase tracking-wider">
+                                        <th class="pb-4 font-bold">Staff Member</th>
+                                        <th class="pb-4 font-bold">Role</th>
+                                        <th class="pb-4 font-bold text-right">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminsList" class="divide-y divide-slate-100">
+                                    <!-- Dynamic Content -->
+                                    <tr>
+                                        <td class="py-4">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 text-xs font-bold">AU</div>
+                                                <div>
+                                                    <p class="text-sm font-bold text-slate-700">Loading...</p>
+                                                    <p class="text-[10px] text-slate-400">Please wait</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-4 text-xs font-semibold text-slate-500">---</td>
+                                        <td class="py-4 text-right"><span class="status-badge badge-info">Active</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ADD STAFF SECTION -->
+                <div class="space-y-8">
+                    <div class="premium-card p-8 bg-slate-900 text-white border-none shadow-xl">
+                        <h3 class="text-lg font-bold mb-2">Add Staff Member</h3>
+                        <p class="text-slate-400 text-xs mb-8">Create a new account for your school staff</p>
+                        
+                        <form id="adminForm" class="space-y-6">
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">Full Name</label>
+                                <input type="text" id="adminName" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-5 py-3 text-sm focus:border-blue-500 outline-none transition-all" placeholder="Staff member name">
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">Email Address</label>
+                                <input type="email" id="adminEmail" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-5 py-3 text-sm focus:border-blue-500 outline-none transition-all" placeholder="staff@school.com">
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">Job Role</label>
+                                <select id="adminRole" class="w-full bg-slate-800/50 border border-slate-700 rounded-xl px-5 py-3 text-sm focus:border-blue-500 outline-none transition-all appearance-none cursor-pointer">
+                                    <option value="Secretary">Secretary</option>
+                                    <option value="Accountant">Accountant</option>
+                                    <option value="Coordinator">Coordinator</option>
+                                    <option value="Assistant">Assistant</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="w-full btn-premium py-4 font-bold mt-4 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-user-plus"></i> Create Staff Account
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- HELP CARD -->
+                    <div class="premium-card p-8 bg-blue-600 text-white border-none relative overflow-hidden">
+                        <i class="fa-solid fa-circle-question absolute -right-4 -bottom-4 text-8xl opacity-10"></i>
+                        <h3 class="text-lg font-bold mb-2 relative z-10">Need Help?</h3>
+                        <p class="text-blue-100 text-xs mb-6 relative z-10">Contact our technical support if you have issues managing your team.</p>
+                        <a href="mailto:support@shater.com" class="inline-block px-6 py-3 bg-white text-blue-600 rounded-xl font-bold text-xs relative z-10">Contact Support</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <div id="toast">Message goes here</div>
+
+    <!-- Firebase -->
+    <script type="module" src="setting.js"></script>
+    <script>
+        // Password Toggle Inline for UI speed
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            if (input.type === "password") {
+                input.type = "text";
+                icon.className = "fa-solid fa-eye-slash";
+            } else {
+                input.type = "password";
+                icon.className = "fa-solid fa-eye";
+            }
+        }
+
+        // Load and apply top school logo from localStorage profileImg
+        window.addEventListener("load", () => {
+            const saved = localStorage.getItem("profileImg");
+            if (saved) {
+                const topSchoolLogo = document.getElementById("topSchoolLogo");
+                if (topSchoolLogo) topSchoolLogo.src = saved;
+            } else {
+                const topSchoolLogo = document.getElementById("topSchoolLogo");
+                if (topSchoolLogo) topSchoolLogo.src = "g1.png";
+            }
+        });
+    </script>
+</body>
+</html>

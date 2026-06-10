@@ -1,0 +1,119 @@
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+display:flex;
+background:#f5f6fa;
+}
+
+/* SIDEBAR */
+.sidebar{
+width:240px;
+height:100vh;
+background:#fff;
+padding:20px;
+border-right:1px solid #eee;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+}
+
+.logo{
+font-weight:600;
+font-size:20px;
+text-align:center;
+}
+
+.menu{
+list-style:none;
+margin-top:30px;
+}
+
+.menu li{
+padding:12px;
+margin-bottom:10px;
+border-radius:10px;
+cursor:pointer;
+color:#555;
+}
+
+.menu li.active{
+background:#4a6cf7;
+color:#fff;
+}
+
+.logout{
+padding:12px;
+}
+
+/* MAIN */
+.main{
+flex:1;
+padding:30px;
+}
+
+.title{
+margin-bottom:20px;
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+/* CARD */
+.card{
+background:#fff;
+padding:25px;
+border-radius:18px;
+box-shadow:0 10px 20px rgba(0,0,0,0.05);
+display:flex;
+flex-direction:column;
+}
+
+.card h2{
+margin-bottom:15px;
+}
+
+.card label{
+margin-top:10px;
+margin-bottom:5px;
+font-size:14px;
+color:#666;
+}
+
+.card input{
+padding:12px;
+border-radius:10px;
+border:1px solid #eee;
+margin-bottom:10px;
+background:#f9f9f9;
+}
+
+.btn{
+margin-top:10px;
+padding:12px;
+border:none;
+background:#4a6cf7;
+color:#fff;
+border-radius:10px;
+cursor:pointer;
+}
+
+/* TIME */
+.time{
+display:flex;
+align-items:center;
+gap:10px;
+margin:10px 0;
+}
+
+small{
+color:#888;
+}

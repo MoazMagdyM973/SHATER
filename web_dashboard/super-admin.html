@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin - Shater Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="dash.css" />
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        #toast {
+            position: fixed; bottom: 30px; right: 30px; padding: 14px 24px; border-radius: 12px;
+            font-size: 14px; font-weight: 600; color: white; z-index: 9999; opacity: 0;
+            transform: translateY(20px); transition: all 0.4s ease; pointer-events: none;
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
+        
+        /* Modal Styles Tweak */
+        #schoolModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-content { background: white; width: 650px; border-radius: 24px; padding: 40px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); transform: scale(0.9); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        #schoolModal.show { display: flex; }
+        #schoolModal.show .modal-content { transform: scale(1); }
+        .info-pill { background: #f8fafc; border: 1px solid #f1f5f9; padding: 16px; border-radius: 16px; display: flex; align-items: center; gap: 12px; }
+
+        .nav-item.active { background: var(--blue); color: #fff; border-radius: 8px; margin: 0 10px; padding: 0 20px; }
+        .sidebar { border-right: 1px solid #eee; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    <div id="toast"></div>
+
+    <!-- School Detail Modal -->
+    <div id="schoolModal">
+        <div class="modal-content">
+            <div class="flex justify-between items-start mb-10">
+                <div class="flex items-center gap-6">
+                    <div id="modalLogo" class="w-24 h-24 rounded-[32px] bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-4xl font-black shadow-lg shadow-blue-200">S</div>
+                    <div>
+                        <h2 id="modalName" class="text-3xl font-black text-slate-900 leading-tight">School Name</h2>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span id="modalType" class="text-[10px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-100">International</span>
+                            <span class="text-[10px] font-black text-green-600 uppercase tracking-widest bg-green-50 px-3 py-1 rounded-full border border-green-100">Verified Entity</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="window.closeModal()" class="w-10 h-10 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-900 hover:text-white transition-all flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-10">
+                <div class="info-pill">
+                    <i class="fa-solid fa-fingerprint text-blue-500"></i>
+                    <div>
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-tighter">Registry ID</p>
+                        <p id="modalId" class="text-xs font-mono font-bold text-slate-700 truncate w-32">---</p>
+                    </div>
+                </div>
+                <div class="info-pill">
+                    <i class="fa-solid fa-location-dot text-indigo-500"></i>
+                    <div>
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-tighter">Campus Location</p>
+                        <p id="modalLoc" class="text-xs font-bold text-slate-700">Digital Maps Linked</p>
+                    </div>
+                </div>
+                <div class="info-pill">
+                    <i class="fa-solid fa-users text-emerald-500"></i>
+                    <div>
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-tighter">Staff Count</p>
+                        <p id="modalStaff" class="text-xs font-bold text-slate-700">Calculating...</p>
+                    </div>
+                </div>
+                <div class="info-pill">
+                    <i class="fa-solid fa-graduation-cap text-orange-500"></i>
+                    <div>
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-tighter">Enrollments</p>
+                        <p id="modalStudents" class="text-xs font-bold text-slate-700">Syncing Stats...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <button onclick="window.closeModal()" class="flex-1 py-4 rounded-2xl bg-slate-100 text-slate-600 font-black uppercase tracking-widest text-[10px] hover:bg-slate-200 transition-all">Dismiss View</button>
+                <button class="flex-1 py-4 rounded-2xl bg-blue-600 text-white font-black uppercase tracking-widest text-[10px] hover:bg-blue-700 transition-all shadow-lg shadow-blue-100">Send Notice</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Broadcast Modal -->
+    <div id="broadcastModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-[10001] flex items-center justify-center p-6">
+        <div class="bg-white w-[500px] rounded-[40px] p-10 shadow-2xl scale-95 transition-all" id="bModalContent">
+            <div class="flex justify-between items-center mb-8">
+                <div class="w-16 h-16 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <button onclick="window.closeBroadcast()" class="text-slate-400 hover:text-slate-900 text-2xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <h2 class="text-3xl font-black text-slate-900 mb-2">Global Broadcast</h2>
+            <p class="text-slate-500 text-sm mb-8 font-medium">This message will be instantly visible to all school administrators on their main dashboard.</p>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Announcement Subject</label>
+                    <input type="text" id="bSubject" placeholder="e.g., System Update" class="w-full p-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-700">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Detailed Message</label>
+                    <textarea id="bMessage" rows="4" placeholder="Write your message here..." class="w-full p-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-2 focus:ring-orange-500 font-bold text-slate-700"></textarea>
+                </div>
+                <button onclick="window.sendBroadcast()" class="w-full py-5 rounded-2xl bg-orange-600 text-white font-black uppercase tracking-[3px] text-xs hover:bg-orange-700 transition-all shadow-lg shadow-orange-100">Deploy Announcement</button>
+            </div>
+        </div>
+    </div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-img">
+                <img src="LogoShater.png" alt="Logo">
+            </div>
+            <span style="font-weight: 800; font-size: 18px; color: var(--blue);">SHATER</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="javascript:void(0)" onclick="window.showSection('pulse')" id="link-pulse" class="nav-item active">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Platform Pulse</span>
+            </a>
+            <a href="javascript:void(0)" onclick="window.showSection('schools')" id="link-schools" class="nav-item">
+                <i class="fa-solid fa-school"></i>
+                <span>All Schools</span>
+            </a>
+            <a href="javascript:void(0)" onclick="window.showSection('broadcast')" id="link-broadcast" class="nav-item">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Broadcast Center</span>
+            </a>
+        </nav>
+        <div class="p-6 border-t border-slate-100">
+            <button id="logoutBtn" class="w-full flex items-center gap-4 px-4 py-3 rounded-lg text-slate-800 hover:bg-red-50 hover:text-red-500 transition-colors font-bold text-sm">
+                <i class="fa-solid fa-power-off"></i>
+                <span>SIGN OUT</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div class="topbar-right">
+            <div class="flex items-center gap-6">
+                <div class="text-right">
+                    <p style="font-size: 12px; font-weight: 800; color: var(--text-dark);">Super Admin</p>
+                    <p style="font-size: 10px; font-weight: 700; color: var(--blue);">MAIN MASTER</p>
+                </div>
+                <div class="profile-info">
+                    <div style="width: 100%; height: 100%; background: var(--blue); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800;">SA</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">Platform Intelligence</h1>
+            <p class="page-subtitle">Real-time monitoring and administrative control over the entire Shater ecosystem.</p>
+        </div>
+
+        <!-- STATS GRID -->
+        <section class="stat-cards">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-label">Total Schools</div>
+                        <div class="stat-value" id="totalSchools">0</div>
+                    </div>
+                    <div class="stat-icon" style="background: #e3f2fd; color: #1976d2;"><i class="fa-solid fa-building-columns"></i></div>
+                </div>
+                <div class="stat-growth" style="color: #4caf50;"><i class="fa-solid fa-arrow-up"></i> +12% from last month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-label">Total Applications</div>
+                        <div class="stat-value" id="totalApps">0</div>
+                    </div>
+                    <div class="stat-icon" style="background: #e8eaf6; color: #3f51b5;"><i class="fa-solid fa-file-invoice"></i></div>
+                </div>
+                <div class="stat-growth" style="color: #3f51b5;">Live processing</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-label">Active Students</div>
+                        <div class="stat-value" id="totalStudents">0</div>
+                    </div>
+                    <div class="stat-icon" style="background: #e8f5e9; color: #2e7d32;"><i class="fa-solid fa-user-graduate"></i></div>
+                </div>
+                <div class="stat-growth" style="color: #2e7d32;">Global Enrollment</div>
+            </div>
+            <div class="stat-card" style="background: var(--blue); color: white;">
+                <div class="stat-card-header">
+                    <div>
+                        <div class="stat-label" style="color: rgba(255,255,255,0.8);">System Status</div>
+                        <div class="stat-value" style="color: white; font-size: 22px;">HEALTHY</div>
+                    </div>
+                    <div class="stat-icon" style="background: rgba(255,255,255,0.2); color: white;"><i class="fa-solid fa-shield-halved"></i></div>
+                </div>
+                <div class="stat-growth" style="color: rgba(255,255,255,0.8);">All services operational</div>
+            </div>
+        </section>
+
+        <!-- ANALYTICS ROW -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="chart-title" style="margin-bottom: 0;">Growth Analytics</h3>
+                    <select style="font-size: 12px; padding: 5px 10px; border-radius: 8px; border: 1px solid #eee; background: #f9f9f9; font-weight: 600;">
+                        <option>Last 6 Months</option>
+                    </select>
+                </div>
+                <div class="chart-canvas-wrap">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+            <div class="donut-card">
+                <h3 class="chart-title">Market Share</h3>
+                <div class="chart-canvas-wrap">
+                    <canvas id="typeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCHOOLS TABLE -->
+        <div class="table-card">
+            <div style="padding: 24px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 20px; font-weight: 700;">Global Directory</h3>
+                <div class="flex gap-2">
+                    <button onclick="window.cleanupDatabase()" class="bg-red-500 text-white px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-red-600 transition-all">Cleanup Orphans</button>
+                    <button class="bg-blue-600 text-white px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-blue-700 transition-all">Export CSV</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Registered Entity</th>
+                            <th>Category</th>
+                            <th>Registry ID</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="schoolsList">
+                        <!-- JS Inject -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module">
+        import { auth, db } from "./firebase.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { collection, onSnapshot, getDocs, doc, deleteDoc, query, where, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const SUPER_ADMIN_EMAIL = "admin@shater.com";
+
+        // Verify Auth
+        onAuthStateChanged(auth, async (user) => {
+            if (!user || user.email !== SUPER_ADMIN_EMAIL) {
+                window.location.href = "P login.html";
+                return;
+            }
+            loadSchools();
+            loadGlobalStats();
+            initCharts();
+        });
+
+        // Cache for modal
+        let snapshotCache = [];
+
+        function loadSchools() {
+            const list = document.getElementById("schoolsList");
+            onSnapshot(collection(db, "schools"), (snapshot) => {
+                snapshotCache = snapshot;
+                list.innerHTML = "";
+                const total = snapshot.size;
+                document.getElementById("totalSchools").innerText = total;
+
+                const typeCounts = { International: 0, National: 0, Private: 0 };
+
+                if (snapshot.empty) {
+                    list.innerHTML = '<tr><td colspan="4" class="py-20 text-center text-slate-300 font-bold uppercase tracking-widest text-xs">Zero entities detected</td></tr>';
+                    updateTypeChart(typeCounts);
+                    return;
+                }
+
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    const id = docSnap.id;
+                    if (data.schoolType && typeCounts[data.schoolType] !== undefined) typeCounts[data.schoolType]++;
+
+                    const row = `
+                        <tr class="group hover:bg-slate-50 transition-all">
+                            <td>
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-lg border border-blue-100">
+                                        ${(data.name || "S")[0]}
+                                    </div>
+                                    <div>
+                                        <p style="font-weight: 700; color: var(--text-dark);">${data.name || 'Unnamed School'}</p>
+                                        <p style="font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase;">${id.substring(0,8)}...</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-approved" style="background: #f0f4ff; color: var(--blue);">${data.schoolType || 'General'}</span>
+                            </td>
+                            <td style="font-family: monospace; color: #999; font-weight: 700;">${id.substring(0,10)}...</td>
+                            <td style="text-align: right;">
+                                <div class="flex justify-end gap-2">
+                                    <button onclick="window.viewSchool('${id}')" style="width: 36px; height: 36px; border-radius: 8px; background: #f5f5f5; color: #666; border: none; cursor: pointer;"><i class="fa-solid fa-eye"></i></button>
+                                    <button onclick="window.deleteSchool('${id}')" style="width: 36px; height: 36px; border-radius: 8px; background: #fff5f5; color: #ff4d4f; border: none; cursor: pointer;"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    list.insertAdjacentHTML("beforeend", row);
+                });
+                updateTypeChart(typeCounts);
+            });
+        }
+
+        window.viewSchool = async (id) => {
+            const modal = document.getElementById("schoolModal");
+            let schoolData = null;
+            snapshotCache.forEach(doc => { if(doc.id === id) schoolData = doc.data(); });
+
+            if(schoolData) {
+                document.getElementById("modalName").innerText = schoolData.name || "Unnamed";
+                document.getElementById("modalType").innerText = schoolData.schoolType || "General";
+                document.getElementById("modalId").innerText = id;
+                document.getElementById("modalLoc").innerText = schoolData.locationUrl ? "Location Set" : "Not Set";
+                document.getElementById("modalLogo").innerText = (schoolData.name || "S")[0];
+                
+                // Fetch dynamic counts for this school
+                const staffSnap = await getDocs(query(collection(db, "admins"), where("schoolId", "==", id)));
+                const studentSnap = await getDocs(query(collection(db, "students"), where("schoolId", "==", id)));
+                
+                document.getElementById("modalStaff").innerText = staffSnap.size + " Members";
+                document.getElementById("modalStudents").innerText = studentSnap.size + " Students";
+                
+                modal.classList.add("show");
+            }
+        };
+
+        window.closeModal = () => document.getElementById("schoolModal").classList.remove("show");
+
+        window.deleteSchool = async (id) => {
+            if(confirm("Are you sure? This will permanently delete the school and all associated students, staff, and applications.")) {
+                try {
+                    // 1. Delete associated students
+                    const studentsSnap = await getDocs(query(collection(db, "students"), where("schoolId", "==", id)));
+                    studentsSnap.forEach(async (d) => await deleteDoc(doc(db, "students", d.id)));
+
+                    // 2. Delete associated admins (staff)
+                    const adminsSnap = await getDocs(query(collection(db, "admins"), where("schoolId", "==", id)));
+                    adminsSnap.forEach(async (d) => await deleteDoc(doc(db, "admins", d.id)));
+
+                    // 3. Delete associated applications
+                    const appsSnap = await getDocs(query(collection(db, "applications"), where("schoolId", "==", id)));
+                    appsSnap.forEach(async (d) => await deleteDoc(doc(db, "applications", d.id)));
+
+                    // 4. Finally, delete the school document itself
+                    await deleteDoc(doc(db, "schools", id));
+                    
+                    showToast("School and all related data purged.", "error");
+                } catch(e) { 
+                    console.error(e); 
+                    showToast("Error during deletion.", "error");
+                }
+            }
+        };
+
+        window.showSection = (sectionId) => {
+            document.querySelectorAll('.nav-item').forEach(l => l.classList.remove('active'));
+            const activeLink = document.getElementById(`link-${sectionId}`);
+            if(activeLink) activeLink.classList.add('active');
+
+            if(sectionId === 'schools') {
+                document.getElementById('schoolsList').closest('.table-card').scrollIntoView({ behavior: 'smooth' });
+            } else if(sectionId === 'pulse') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if(sectionId === 'broadcast') {
+                document.getElementById('broadcastModal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('bModalContent').classList.remove('scale-95'), 10);
+            }
+        };
+
+        window.closeBroadcast = () => {
+            document.getElementById('bModalContent').classList.add('scale-95');
+            setTimeout(() => document.getElementById('broadcastModal').classList.add('hidden'), 200);
+        };
+
+        window.sendBroadcast = async () => {
+            const subject = document.getElementById("bSubject").value;
+            const message = document.getElementById("bMessage").value;
+
+            if(!subject || !message) {
+                showToast("Please fill all fields", "error");
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "announcements"), {
+                    subject,
+                    message,
+                    timestamp: serverTimestamp(),
+                    sender: "Super Admin"
+                });
+                showToast("Announcement deployed successfully!", "info");
+                window.closeBroadcast();
+                document.getElementById("bSubject").value = "";
+                document.getElementById("bMessage").value = "";
+            } catch(e) {
+                console.error(e);
+                showToast("Deployment failed", "error");
+            }
+        };
+
+        function showToast(msg, type = "info") {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.className = `show ${type === 'error' ? 'bg-red-600' : 'bg-blue-600'}`;
+            setTimeout(() => { toast.className = ""; }, 3000);
+        }
+
+        let typeChartInstance = null;
+        function updateTypeChart(counts) {
+            const ctx = document.getElementById('typeChart');
+            if (typeChartInstance) typeChartInstance.destroy();
+            typeChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['International', 'National', 'Private'],
+                    datasets: [{
+                        data: [counts.International, counts.National, counts.Private],
+                        backgroundColor: ['#4880FF', '#7C3AED', '#EC4899'], // More vibrant premium colors
+                        borderWidth: 0, cutout: '80%'
+                    }]
+                },
+                options: { 
+                    maintainAspectRatio: false, 
+                    plugins: { 
+                        legend: { 
+                            position: 'bottom',
+                            labels: { font: { weight: 'bold', size: 11 }, padding: 20 }
+                        } 
+                    } 
+                }
+            });
+        }
+
+        async function loadGlobalStats() {
+            const apps = await getDocs(collection(db, "applications"));
+            const students = await getDocs(collection(db, "students"));
+            document.getElementById("totalApps").innerText = apps.size;
+            document.getElementById("totalStudents").innerText = students.size;
+        }
+
+        function initCharts() {
+            new Chart(document.getElementById('growthChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        data: [5, 12, 18, 15, 22, 30],
+                        borderColor: '#3b82f6', fill: true, tension: 0.4
+                    }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        window.cleanupDatabase = async () => {
+            if(!confirm("This will scan the database and delete any students, staff, or applications that belong to schools that no longer exist. Continue?")) return;
+            
+            try {
+                showToast("Scanning for orphans...", "info");
+                
+                const schoolsSnap = await getDocs(collection(db, "schools"));
+                const validSchoolIds = new Set(schoolsSnap.docs.map(d => d.id));
+                
+                let deletedCount = 0;
+                const collectionsToClean = ["students", "admins", "applications"];
+                
+                for (const collName of collectionsToClean) {
+                    const snap = await getDocs(collection(db, collName));
+                    for (const docSnap of snap.docs) {
+                        const data = docSnap.data();
+                        // If record has a schoolId that is no longer in the schools collection
+                        if (data.schoolId && !validSchoolIds.has(data.schoolId)) {
+                            await deleteDoc(doc(db, collName, docSnap.id));
+                            deletedCount++;
+                        }
+                    }
+                }
+                
+                showToast(`Purge complete. Removed ${deletedCount} orphan records.`, "info");
+            } catch (e) {
+                console.error(e);
+                showToast("Cleanup failed.", "error");
+            }
+        };
+
+        document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+    </script>
+</body>
+</html>

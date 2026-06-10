@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot Password</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+    <div class="container">
+      <!-- LEFT SIDE -->
+      <div class="left">
+        <h1 class="vertical-text">Recovery</h1>
+        <img src="g1.png" class="illustration" alt="" />
+      </div>
+
+      <!-- RIGHT SIDE -->
+      <div class="right">
+        <header class="header">
+          <img src="LogoShater.png" alt="logo" />
+        </header>
+
+        <div class="back-nav">
+          <a href="P login.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to sign in</a>
+        </div>
+
+        <h1>Forgot Password</h1>
+        <p>Type in the email address that you use to log in to Shater</p>
+
+        <!-- ✅ الفورم -->
+        <form id="forgetForm">
+          <div class="input-group">
+            <label for="email">Email</label>
+            <div class="input-wrapper">
+              <i class="fa-regular fa-envelope prefix-icon"></i>
+              <input
+                type="email"
+                id="email"
+                placeholder="name@example.com"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="submit" class="btn-login">Send reset link <i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Firebase -->
+    <script type="module">
+      import { auth, sendPasswordResetEmail } from "./firebase.js";
+
+      const form = document.getElementById("forgetForm");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("email").value;
+        try {
+          await sendPasswordResetEmail(auth, email);
+          window.location.href = "P Check.html";
+        } catch (error) {
+          alert("Error: " + error.message);
+        }
+      });
+    </script>
+</body>
+</html>

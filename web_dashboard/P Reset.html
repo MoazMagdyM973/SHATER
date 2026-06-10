@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <title>Reset Password</title>
+  </head>
+  <body>
+    <div class="container">
+      <!-- LEFT SIDE -->
+      <div class="left">
+        <h1 class="vertical-text">Security</h1>
+        <img src="g1.png" class="illustration" alt="" />
+      </div>
+
+      <!-- RIGHT SIDE -->
+      <div class="right">
+        <header class="header">
+          <img src="LogoShater.png" alt="logo" />
+        </header>
+
+        <div class="back-nav">
+          <a href="P login.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to sign in</a>
+        </div>
+
+        <h1>Set New Password</h1>
+        <p>Type your new password below to reset it.</p>
+
+        <!-- ✅ الفورم -->
+        <form id="resetForm">
+          <div class="input-group">
+            <label>New Password</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock prefix-icon"></i>
+              <input type="password" id="newPassword" placeholder="........" required />
+              <i class="fa-regular fa-eye-slash suffix-icon toggle-password"></i>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>Confirm New Password</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock prefix-icon"></i>
+              <input type="password" id="confirmPassword" placeholder="........" required />
+              <i class="fa-regular fa-eye-slash suffix-icon toggle-password"></i>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="submit" class="btn-login">Save Changes <i class="fa-solid fa-check"></i></button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Firebase -->
+    <script type="module" src="firebase.js"></script>
+    <script>
+      // Password Toggle Logic
+      document.querySelectorAll(".toggle-password").forEach(toggle => {
+        toggle.addEventListener("click", () => {
+          const input = toggle.parentElement.querySelector("input");
+          const type = input.getAttribute("type") === "password" ? "text" : "password";
+          input.setAttribute("type", type);
+          toggle.classList.toggle("fa-eye");
+          toggle.classList.toggle("fa-eye-slash");
+        });
+      });
+    </script>
+  </body>
+</html>

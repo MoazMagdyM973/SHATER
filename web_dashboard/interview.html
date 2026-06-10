@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Schedule - School Management</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            pointer-events: none;
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
+        #toast.success { background-color: #16a34a; }
+        #toast.error   { background-color: #dc2626; }
+        #toast.info    { background-color: #3b82f6; }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+            border-radius: 8px;
+        }
+        @keyframes shimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .empty-state { text-align: center; padding: 40px 20px; color: #aaa; }
+        .empty-state i { font-size: 48px; margin-bottom: 12px; display: block; }
+        
+        /* Custom layout classes for Interview page */
+        .page-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        @media (min-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .card-header h2 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .input-with-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-with-icon i {
+            position: absolute;
+            left: 12px;
+            color: #64748b;
+        }
+        .input-with-icon input {
+            padding-left: 36px;
+        }
+        .btn-primary {
+            width: 100%;
+            background-color: #2563eb;
+            color: white;
+            font-weight: 600;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+            margin-top: 24px;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .student-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        .student-info h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+        }
+        .student-info p {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin: 0;
+        }
+        .student-date {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #3b82f6;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .badge {
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            text-transform: uppercase;
+        }
+        .badge-pending { background-color: #fef3c7; color: #d97706; }
+        .badge-awaiting { background-color: #e0e7ff; color: #4338ca; }
+        .badge-accepted { background-color: #dcfce7; color: #15803d; }
+        .badge-rejected { background-color: #fee2e2; color: #b91c1c; }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden bg-[#f8f9fb] text-slate-900">
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 bg-white h-full flex flex-col border-r border-slate-200 z-20 shrink-0">
+      <div class="h-28 flex items-center justify-center pt-4 pb-2">
+        <img src="LogoShater.png" alt="Shater Logo" class="h-20 object-contain" />
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto py-6 px-4 space-y-2">
+        <a href="dashbourd.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="dashbourd.html">
+          <i class="fa-solid fa-gauge w-5 text-center text-lg"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="Dashboard School Profile.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="Dashboard School Profile.html">
+          <i class="fa-regular fa-building w-5 text-center text-lg"></i>
+          <span>School Profile</span>
+        </a>
+
+        <a href="Dashboard Students.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="Dashboard Students.html">
+          <i class="fa-solid fa-user-check w-5 text-center text-lg"></i>
+          <span>Accepted Students</span>
+        </a>
+
+        <a href="Dashboard App.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="Dashboard App.html">
+          <i class="fa-solid fa-border-all w-5 text-center text-lg"></i>
+          <span>Applications</span>
+        </a>
+
+        <a href="interview.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="interview.html">
+          <i class="fa-solid fa-calendar-check w-5 text-center text-lg"></i>
+          <span>Interviews</span>
+        </a>
+
+        <a href="settings.html" class="nav-link flex items-center gap-4 px-4 py-3 rounded-xl text-slate-700 hover:bg-slate-50 transition-colors font-medium" data-page="settings.html">
+          <i class="fa-solid fa-gear w-5 text-center text-lg"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-6 border-t border-slate-100">
+        <button id="logoutBtnSidebar" class="w-full flex items-center gap-4 px-4 py-3 rounded-lg text-slate-800 hover:bg-red-50 hover:text-red-500 transition-colors font-bold text-sm">
+          <i class="fa-solid fa-arrow-right-from-bracket text-lg"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+    <!-- Sidebar Active Logic -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        let currentPath = window.location.pathname.split('/').pop();
+        if(!currentPath) currentPath = 'dashbourd.html'; // default fallback
+        
+        currentPath = decodeURIComponent(currentPath);
+
+        const navLinks = document.querySelectorAll('#sidebar-nav .nav-link');
+        navLinks.forEach(link => {
+          const page = link.getAttribute('data-page');
+          if (currentPath === page) {
+            link.classList.remove('text-slate-700', 'hover:bg-slate-50');
+            link.classList.add('text-white', 'bg-blue-500', 'shadow-sm', 'font-semibold');
+          }
+        });
+      });
+    </script>
+
+    <!-- ================= MAIN ================= -->
+    <main class="flex-1 flex flex-col overflow-y-auto p-6 relative">
+        <header class="mb-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold mb-1">Interview Schedule</h1>
+                    <p class="text-slate-500">Send interview appointments to accepted students</p>
+                </div>
+                <img
+                  id="topSchoolLogo"
+                  src="g1.png"
+                  class="h-12 w-12 object-cover rounded-full border border-gray-200 bg-white shadow-sm"
+                />
+            </div>
+        </header>
+
+        <div class="page-content">
+            <div class="content-grid">
+                
+                <!-- ===== LEFT CARD: Send Interview Appointment ===== -->
+                <section class="card">
+                    <div class="card-header">
+                        <i class="far fa-paper-plane" style="color: #4379ff;"></i>
+                        <h2>Send Interview Appointment</h2>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Student</label>
+                        <select id="studentSelect" class="form-control">
+                            <option value="" disabled selected>Loading students...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Interview Date</label>
+                        <div class="input-with-icon">
+                            <i class="far fa-calendar-alt"></i>
+                            <input type="date" id="interviewDate" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Time</label>
+                        <div class="input-with-icon">
+                            <i class="far fa-clock"></i>
+                            <input type="time" id="interviewTime" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional Message (optional)</label>
+                        <textarea id="interviewMessage" class="form-control" placeholder="Add instructions or notes for the student..."></textarea>
+                    </div>
+
+                    <button class="btn-primary" id="sendBtn" onclick="sendAppointment()">
+                        <i class="far fa-paper-plane"></i> Send Appointment
+                    </button>
+                </section>
+
+                <!-- ===== RIGHT CARD: Student Status ===== -->
+                <section class="card">
+                    <div class="card-header">
+                        <i class="far fa-clock" style="color: #1a1a1a;"></i>
+                        <h2>Student Status</h2>
+                    </div>
+
+                    <div class="student-list" id="studentList">
+                        <!-- Skeleton loading placeholders -->
+                        <div class="skeleton"></div>
+                        <div class="skeleton"></div>
+                        <div class="skeleton"></div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+<script type="module">
+    import { auth, db } from "./firebase.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+        collection,
+        getDocs,
+        addDoc,
+        updateDoc,
+        onSnapshot,
+        query,
+        where,
+        doc,
+        getDoc,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    let currentUser = null;
+    let currentSchoolName = "";
+
+    // ─────────────────────────────────────────────
+    // Toast Helper
+    // ─────────────────────────────────────────────
+    function showToast(msg, type = "info") {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.className = `show ${type}`;
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+            toast.className = "";
+        }, 3500);
+    }
+    window.showToast = showToast;
+
+    // ─────────────────────────────────────────────
+    // Auth Listener
+    // ─────────────────────────────────────────────
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+            window.location.href = "P login.html";
+        } else {
+            currentUser = user;
+            
+            let schoolId = user.uid;
+            try {
+                // Resolve effective school ID if user is staff
+                const userDoc = await getDoc(doc(db, "admins", user.uid));
+                if (userDoc.exists() && userDoc.data().schoolId) {
+                    schoolId = userDoc.data().schoolId;
+                }
+            } catch(e) { console.error(e); }
+
+            try {
+                const schoolDoc = await getDoc(doc(db, "schools", schoolId));
+                if (schoolDoc.exists() && schoolDoc.data().name) {
+                    currentSchoolName = schoolDoc.data().name;
+                    loadAllApplicants(currentSchoolName);
+                } else {
+                    showToast("School profile not found. Please setup profile.", "error");
+                }
+            } catch (err) {
+                console.error("Error fetching school data:", err);
+            }
+            listenToSchedules(schoolId);
+        }
+    });
+
+    // ─────────────────────────────────────────────
+    // 1. Load all applicants into the dropdown
+    // ─────────────────────────────────────────────
+    async function loadAllApplicants(schoolName) {
+        const select = document.getElementById("studentSelect");
+        select.innerHTML = '<option value="" disabled selected>Loading applicants...</option>';
+
+        try {
+            // Fetch from 'applications' collection where schoolName matches
+            const q = query(collection(db, "applications"), where("schoolName", "==", schoolName));
+            let snapshot = await getDocs(q);
+
+            // Optional: You could filter out REJECTED ones if you only want PENDING/APPROVED
+            const docs = snapshot.docs.filter(d => d.data().status !== "REJECTED");
+
+            if (docs.length === 0) {
+                select.innerHTML = '<option value="" disabled selected>No applicants found</option>';
+                return;
+            }
+
+            select.innerHTML = '<option value="" disabled selected>Choose an applicant...</option>';
+            docs.forEach(docSnap => {
+                const data = docSnap.data();
+                const name = data.childName || data.name || data.studentName || "Unknown";
+                const email = data.parentEmail || data.email || "";
+                const option = document.createElement("option");
+                option.value = docSnap.id;
+                option.textContent = `${name} (ID: ${data.studentId || docSnap.id})`;
+                option.dataset.name = name;
+                option.dataset.email = email;
+                option.dataset.childId = data.childID || "";
+                option.dataset.userId = data.userId || "";
+                select.appendChild(option);
+            });
+
+        } catch (err) {
+            select.innerHTML = '<option value="" disabled selected>Error loading applicants</option>';
+            showToast("Failed to load applicants: " + err.message, "error");
+        }
+    }
+
+    // ─────────────────────────────────────────────
+    // 2. Send interview appointment → save to Firestore
+    // ─────────────────────────────────────────────
+    async function sendAppointment() {
+        const select      = document.getElementById("studentSelect");
+        const dateInput   = document.getElementById("interviewDate");
+        const timeInput   = document.getElementById("interviewTime");
+        const msgInput    = document.getElementById("interviewMessage");
+        const sendBtn     = document.getElementById("sendBtn");
+
+        const studentId   = select.value; // this is appId
+        const studentName = select.options[select.selectedIndex]?.dataset?.name || "";
+        const studentEmail= select.options[select.selectedIndex]?.dataset?.email || "";
+        const childId     = select.options[select.selectedIndex]?.dataset?.childId || studentId;
+        const userId      = select.options[select.selectedIndex]?.dataset?.userId || "";
+        const date        = dateInput.value;
+        const time        = timeInput.value;
+        const message     = msgInput.value.trim();
+
+        // ── Validation ──────────────────────────
+        if (!studentId) { showToast("Please select a student.", "error"); return; }
+        if (!date)      { showToast("Please select a date.", "error"); return; }
+        if (!time)      { showToast("Please select a time.", "error"); return; }
+
+        // ── Disable button while saving ──────────
+        sendBtn.disabled = true;
+        sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+
+        try {
+            await addDoc(collection(db, "interviewSchedules"), {
+                applicationId: studentId,
+                studentId: childId,
+                userId: userId,
+                studentName: studentName,
+                studentEmail: studentEmail,
+                date: date,
+                time: time,
+                message: message,
+                status: "waiting", // as requested
+                schoolId: currentUser.uid,
+                createdAt: serverTimestamp()
+            });
+
+            // Mark the application as having an interview scheduled
+            await updateDoc(doc(db, "applications", studentId), {
+                interviewScheduled: true
+            });
+
+            showToast(`✅ Appointment sent to ${studentName}`, "success");
+
+            // Reset form
+            select.selectedIndex = 0;
+            dateInput.value = "";
+            timeInput.value = "";
+            msgInput.value  = "";
+
+        } catch (err) {
+            showToast("Error saving appointment: " + err.message, "error");
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<i class="far fa-paper-plane"></i> Send Appointment';
+        }
+    }
+    window.sendAppointment = sendAppointment;
+
+    // ─────────────────────────────────────────────
+    // 3. Real-time listener → display scheduled interviews
+    // ─────────────────────────────────────────────
+    function listenToSchedules(schoolId) {
+        const listEl = document.getElementById("studentList");
+        const q = query(collection(db, "interviewSchedules"), where("schoolId", "==", schoolId));
+
+        onSnapshot(q, (snapshot) => {
+            if (snapshot.empty) {
+                listEl.innerHTML = `
+                    <div class="empty-state">
+                        <i class="far fa-calendar-times"></i>
+                        <p>No interview appointments scheduled yet.</p>
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = "";
+            snapshot.forEach(docSnap => {
+                const d = docSnap.data();
+                const status = d.status || "awaiting";
+
+                // Format date/time
+                let dateStr = "";
+                if (d.date && d.time) {
+                    const [year, month, day] = d.date.split("-");
+                    dateStr = `${day}-${month}-${year} at ${formatTime(d.time)}`;
+                }
+
+                // Badge config
+                const badges = {
+                    pending:  { cls: "badge-pending",  icon: "",                        label: "Pending" },
+                    awaiting: { cls: "badge-awaiting", icon: '<i class="far fa-clock">', label: "Awaiting Response" },
+                    accepted: { cls: "badge-accepted", icon: '<i class="far fa-check-circle">', label: "Accepted" },
+                    rejected: { cls: "badge-rejected", icon: '<i class="far fa-times-circle">', label: "Rejected" },
+                };
+                const badge = badges[status] || badges.awaiting;
+
+                const dateHtml = dateStr
+                    ? `<div class="student-date"><i class="far fa-calendar-alt"></i> ${dateStr}</div>`
+                    : "";
+
+                listEl.innerHTML += `
+                    <div class="student-item">
+                        <div class="student-info">
+                            <h3>${d.studentName || "Unknown"}</h3>
+                            <p>${d.studentEmail || ""}</p>
+                            ${dateHtml}
+                            ${d.message ? `<p style="font-size:12px;color:#999;margin-top:4px;"><i class="fas fa-comment-alt" style="margin-right:4px;"></i>${d.message}</p>` : ""}
+                        </div>
+                        <div class="badge ${badge.cls}">
+                            ${badge.icon} ${badge.label}
+                        </div>
+                    </div>`;
+            });
+        }, (err) => {
+            listEl.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading data.</p></div>`;
+            showToast("Real-time listener error: " + err.message, "error");
+        });
+    }
+
+    // Helper: format "14:30" → "2:30 PM"
+    function formatTime(t) {
+        if (!t) return "";
+        const [h, m] = t.split(":");
+        const hour = parseInt(h);
+        const ampm = hour >= 12 ? "PM" : "AM";
+        const h12  = hour % 12 || 12;
+        return `${h12}:${m} ${ampm}`;
+    }
+
+    // ─────────────────────────────────────────────
+    // ─────────────────────────────────────────────
+    // Init is now handled by onAuthStateChanged listener
+
+    // ================= LOGOUT =================
+    document.getElementById("logoutBtnSidebar")?.addEventListener("click", async () => {
+        if (confirm("Are you sure you want to logout?")) {
+            await signOut(auth);
+            window.location.href = "P login.html";
+        }
+    });
+</script>
+<script>
+    // Load and apply top school logo from localStorage profileImg
+    window.addEventListener("load", () => {
+      const saved = localStorage.getItem("profileImg");
+      if (saved) {
+        const topSchoolLogo = document.getElementById("topSchoolLogo");
+        if (topSchoolLogo) topSchoolLogo.src = saved;
+      } else {
+        const topSchoolLogo = document.getElementById("topSchoolLogo");
+        if (topSchoolLogo) topSchoolLogo.src = "g1.png";
+      }
+    });
+</script>
+</body>
+</html>
